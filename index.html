@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OceanIQ — Marine Science Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #020d1a;
+    --abyss: #041525;
+    --midnight: #062038;
+    --ocean: #0a3a5c;
+    --teal: #0e7490;
+    --aqua: #06b6d4;
+    --foam: #67e8f9;
+    --biolum: #39ffd8;
+    --sand: #f0e6cc;
+    --coral: #ff6b6b;
+    --gold: #fbbf24;
+    --text: #e2f4ff;
+    --muted: #7ab3cc;
+    --card: rgba(6,32,56,0.7);
+    --border: rgba(6,182,212,0.15);
+    --glow: 0 0 30px rgba(6,182,212,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── ANIMATED OCEAN BACKGROUND ─── */
+  .ocean-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, #062038 0%, #020d1a 60%),
+                radial-gradient(ellipse at 80% 20%, #041525 0%, transparent 50%);
+    overflow: hidden;
+  }
+  .wave-layer {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    opacity: 0.04;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 40px,
+      rgba(6,182,212,0.3) 40px,
+      rgba(6,182,212,0.3) 41px
+    );
+    animation: drift 20s linear infinite;
+  }
+  .wave-layer:nth-child(2) {
+    opacity: 0.025;
+    animation: drift 30s linear infinite reverse;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 60px,
+      rgba(57,255,216,0.2) 60px,
+      rgba(57,255,216,0.2) 61px
+    );
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--biolum);
+    opacity: 0;
+    animation: float-particle var(--dur, 8s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes drift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(-50%,-50%); }
+  }
+  @keyframes float-particle {
+    0%,100% { opacity: 0; transform: translateY(0) scale(0); }
+    20% { opacity: 0.6; }
+    50% { opacity: 0.3; transform: translateY(-80px) scale(1); }
+    80% { opacity: 0.6; }
+  }
+
+  /* ─── LAYOUT ─── */
+  .site-wrapper {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(2,13,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--foam);
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--biolum); }
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--aqua); background: rgba(6,182,212,0.1); }
+  .nav-progress {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--biolum);
+    background: rgba(57,255,216,0.08);
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    border: 1px solid rgba(57,255,216,0.2);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--biolum);
+    background: rgba(57,255,216,0.08);
+    border: 1px solid rgba(57,255,216,0.25);
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    animation: fade-up 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fade-up 0.7s ease both;
+    animation-delay: 0.1s;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--aqua);
+    display: block;
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    animation: fade-up 0.7s ease both;
+    animation-delay: 0.2s;
+    font-weight: 300;
+  }
+  .hero-modules {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fade-up 0.7s ease both;
+    animation-delay: 0.3s;
+  }
+  .module-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 0.82rem;
+    color: var(--foam);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+  }
+  .module-pill:hover {
+    border-color: var(--aqua);
+    background: rgba(6,182,212,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(6,182,212,0.15);
+  }
+  .pill-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--biolum);
+    background: rgba(57,255,216,0.1);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fade-up 1s ease both 0.6s;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--aqua), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+  @keyframes scroll-pulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .section-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--biolum);
+    background: rgba(57,255,216,0.08);
+    border: 1px solid rgba(57,255,216,0.2);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .section-title .accent { color: var(--aqua); }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* ─── CARDS ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--aqua), var(--biolum));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(6,182,212,0.35); transform: translateY(-3px); box-shadow: var(--glow); }
+  .card:hover::before { opacity: 1; }
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--foam);
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+  .card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .card .tag {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--aqua);
+    background: rgba(6,182,212,0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── STAT BLOCKS ─── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .stat-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  .stat-block:hover { border-color: rgba(6,182,212,0.4); box-shadow: var(--glow); }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--aqua);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  /* ─── FLASHCARDS ─── */
+  .flashcard-wrap {
+    margin: 2rem 0;
+  }
+  .flashcard-deck-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--biolum);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 1rem;
+  }
+  .flashcard {
+    perspective: 1200px;
+    height: 200px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, rgba(6,32,56,0.9), rgba(4,21,37,0.9));
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, rgba(14,116,144,0.2), rgba(6,32,56,0.9));
+    border-color: rgba(6,182,212,0.3);
+    transform: rotateY(180deg);
+  }
+  .flashcard-front .q-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--biolum);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .flashcard-front .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--foam);
+    line-height: 1.4;
+  }
+  .flashcard-back .a-text {
+    font-size: 0.87rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .flashcard-back .a-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--aqua);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .flip-hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+    margin-top: -0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── COMPARISON TABLE ─── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+  .compare-table th {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--biolum);
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(6,182,212,0.06);
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .compare-table tr:hover td { background: rgba(6,182,212,0.04); color: var(--text); }
+  .pro-tag { color: var(--biolum); font-weight: 600; }
+  .con-tag { color: var(--coral); font-weight: 600; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-section {
+    margin: 3rem 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+  }
+  .progress-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--foam);
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .progress-title span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--biolum);
+  }
+  .progress-item { margin-bottom: 1.2rem; }
+  .progress-item:last-child { margin-bottom: 0; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .progress-label strong { color: var(--text); font-weight: 500; }
+  .progress-bar-bg {
+    height: 6px;
+    background: rgba(6,182,212,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(to right, var(--aqua), var(--biolum));
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    backdrop-filter: blur(10px);
+  }
+  .quiz-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--foam);
+    margin-bottom: 1.25rem;
+    line-height: 1.4;
+  }
+  .quiz-options {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .quiz-opt {
+    padding: 0.75rem 1rem;
+    background: rgba(6,182,212,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--aqua); color: var(--text); background: rgba(6,182,212,0.1); }
+  .quiz-opt.correct { border-color: var(--biolum); background: rgba(57,255,216,0.1); color: var(--biolum); }
+  .quiz-opt.wrong { border-color: var(--coral); background: rgba(255,107,107,0.1); color: var(--coral); }
+  .quiz-opt:disabled { cursor: default; }
+  .opt-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    background: rgba(6,182,212,0.1);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    color: var(--aqua);
+    flex-shrink: 0;
+  }
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(57,255,216,0.08); border: 1px solid rgba(57,255,216,0.2); color: var(--biolum); }
+  .quiz-feedback.wrong-fb { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); color: var(--coral); }
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .btn {
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--aqua));
+    color: #fff;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(6,182,212,0.3); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--aqua); }
+  .quiz-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  /* ─── KEY TERMS GLOSSARY ─── */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .glossary-term {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.25s;
+  }
+  .glossary-term:hover { border-color: rgba(6,182,212,0.35); transform: translateY(-2px); }
+  .term-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--aqua);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .term-def {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── ACCORDION ─── */
+  .accordion {
+    margin: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .accordion-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s;
+  }
+  .accordion-item.open { border-color: rgba(6,182,212,0.3); }
+  .accordion-header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .accordion-header:hover { color: var(--foam); }
+  .accordion-item.open .accordion-header { color: var(--foam); }
+  .accordion-icon {
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: var(--aqua);
+    flex-shrink: 0;
+    transition: transform 0.3s;
+  }
+  .accordion-item.open .accordion-icon { transform: rotate(45deg); }
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .accordion-item.open .accordion-body { max-height: 400px; }
+  .accordion-content {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+  .accordion-content strong { color: var(--text); }
+
+  /* ─── DIVIDER ─── */
+  .section-divider {
+    max-width: 1100px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    line-height: 1.7;
+  }
+  footer strong { color: var(--aqua); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0.75rem 1.25rem; }
+    .nav-links { display: none; }
+    .section { padding: 3rem 1.25rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2,1fr); }
+    .glossary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="ocean-bg">
+  <div class="wave-layer"></div>
+  <div class="wave-layer"></div>
+  <!-- Bioluminescent particles -->
+  <div id="particles"></div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">🌊 <span>Ocean</span>IQ</div>
+  <ul class="nav-links">
+    <li><a href="#aquaculture">Aquaculture</a></li>
+    <li><a href="#sealevel">Sea Levels</a></li>
+    <li><a href="#pollution">Pollution</a></li>
+    <li><a href="#overfishing">Overfishing</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-progress" id="overallProgress">0% Complete</div>
+</nav>
+
+<!-- Hero -->
+<div class="site-wrapper">
+<section class="hero">
+  <div class="hero-tag">🎓 Marine Science — Modules 1–4</div>
+  <h1>Master the<em>Ocean</em></h1>
+  <p class="hero-sub">An interactive study guide covering aquaculture, sea level rise, marine pollution, and overfishing — built for your exam.</p>
+  <div class="hero-modules">
+    <a href="#aquaculture" class="module-pill"><span class="pill-num">01</span> Aquaculture</a>
+    <a href="#sealevel" class="module-pill"><span class="pill-num">02</span> Sea Level Rise</a>
+    <a href="#pollution" class="module-pill"><span class="pill-num">03</span> Marine Pollution</a>
+    <a href="#overfishing" class="module-pill"><span class="pill-num">04</span> Overfishing</a>
+    <a href="#quiz" class="module-pill"><span class="pill-num">★</span> Practice Quiz</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to study</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ MODULE 1 ═══════════════════════════════════ -->
+<section class="section" id="aquaculture">
+  <div class="section-header reveal">
+    <div class="section-number">MODULE 01</div>
+    <h2 class="section-title">Aquaculture &amp; <span class="accent">Fish Farming</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row reveal">
+    <div class="stat-block"><div class="stat-val">169.2<span style="font-size:1rem">M</span></div><div class="stat-label">Total global fish production<br><em style="font-size:0.7rem">(2015, tonnes)</em></div></div>
+    <div class="stat-block"><div class="stat-val">54.7<span style="font-size:1.2rem">%</span></div><div class="stat-label">Wild catch share<br><em style="font-size:0.7rem">(92.6M tonnes)</em></div></div>
+    <div class="stat-block"><div class="stat-val">45.3<span style="font-size:1.2rem">%</span></div><div class="stat-label">Aquaculture share<br><em style="font-size:0.7rem">(76.6M tonnes)</em></div></div>
+    <div class="stat-block"><div class="stat-val">6<span style="font-size:1.2rem">:1</span></div><div class="stat-label">Feed needed per tonne of salmon produced</div></div>
+  </div>
+
+  <!-- Key Concept Cards -->
+  <div class="card-grid reveal">
+    <div class="card">
+      <span class="card-icon">🐟</span>
+      <h3>What is Aquaculture?</h3>
+      <p>The large-scale farming of fish and marine animals in sea, lakes, or man-made ponds. Net cages of 20–50m diameter are used for species like salmon and perch.</p>
+      <span class="tag">Core Definition</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">✅</span>
+      <h3>Why It's Promoted</h3>
+      <p>Conserves wild fish stocks, ensures stable supply, eliminates seasonal bottlenecks, and enables precise quality control over size, weight, and age.</p>
+      <span class="tag">Advantages</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚠️</span>
+      <h3>Environmental Problems</h3>
+      <p>Antibiotics &amp; hormones accumulate in fish tissue. Feed waste causes eutrophication — oxygen depletion kills surrounding marine organisms.</p>
+      <span class="tag">Industrial Issues</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌿</span>
+      <h3>Organic Alternative (Ireland)</h3>
+      <p>Atlantic tidal currents replace chemical feeds; fish meal comes only from Irish edible fish remains; no growth hormones. Higher cost, more local jobs.</p>
+      <span class="tag">Case Study</span>
+    </div>
+  </div>
+
+  <!-- Comparison Table -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">Aquaculture — Advantages vs Disadvantages</h3>
+  <div class="reveal">
+    <table class="compare-table">
+      <thead><tr><th>Aspect</th><th>Advantage</th><th>Disadvantage</th></tr></thead>
+      <tbody>
+        <tr><td>Supply</td><td class="pro-tag">Stable, year-round production</td><td class="con-tag">Overcrowding increases disease risk</td></tr>
+        <tr><td>Wild Stocks</td><td class="pro-tag">Reduces pressure on wild fisheries</td><td class="con-tag">Requires large amounts of wild fishmeal</td></tr>
+        <tr><td>Quality</td><td class="pro-tag">Precise size, weight &amp; age control</td><td class="con-tag">Antibiotics accumulate in consumer bodies</td></tr>
+        <tr><td>Environment</td><td class="pro-tag">Can be located far from wild habitats</td><td class="con-tag">Eutrophication of local coastal waters</td></tr>
+        <tr><td>Economics</td><td class="pro-tag">Profitable at industrial scale</td><td class="con-tag">Organic methods are expensive to run</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Flashcards -->
+  <div class="flashcard-wrap reveal">
+    <div class="flashcard-deck-title">🃏 Flashcards — click to flip</div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">What is eutrophication and how does aquaculture cause it?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">Eutrophication is the overfertilization of water. In aquaculture, feed residues and fish excrement drop below cages, depleting oxygen and killing surrounding marine organisms.</div></div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">How many tonnes of feed are needed to produce 1 tonne of farmed salmon?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">Up to 6 tonnes of feed pellets (containing fish meal, fish oil, soya, corn, and vitamins) are required to produce just 1 tonne of salmon.</div></div>
+      </div>
+    </div>
+    <div class="flip-hint">↩ tap to flip</div>
+  </div>
+
+  <!-- Accordion Study Tasks -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">📚 Study Questions</h3>
+  <div class="accordion reveal" id="acc1">
+    <div class="accordion-item">
+      <div class="accordion-header">Describe the setup of a coastal aquaculture farm and define aquaculture.<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">A coastal aquaculture farm uses <strong>large net cages (20–50m diameter)</strong> anchored near coastlines or offshore. Fish like salmon and perch are bred in large numbers within these cages. <strong>Aquaculture</strong> is defined as the large-scale farming of fish and other marine animals in sea, lakes, or specially created ponds — essentially factory farming in water.</div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Can aquaculture fully solve the problem of global overfishing?<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">Not fully. While aquaculture reduces pressure on wild stocks and stabilizes supply, it still relies on wild-caught fishmeal (50% of pellets), creates coastal pollution through eutrophication, and introduces antibiotics into ecosystems. <strong>It addresses symptoms but not all causes</strong> of overfishing — consumer demand management and quota enforcement remain essential.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════ MODULE 2 ═══════════════════════════════════ -->
+<section class="section" id="sealevel">
+  <div class="section-header reveal">
+    <div class="section-number">MODULE 02</div>
+    <h2 class="section-title">Rising Sea Levels &amp; <span class="accent">Ocean Acidification</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="stat-row reveal">
+    <div class="stat-block"><div class="stat-val">29–82<span style="font-size:1rem">cm</span></div><div class="stat-label">Projected sea level rise by end of 21st century (IPCC)</div></div>
+    <div class="stat-block"><div class="stat-val">2.8<span style="font-size:1rem">bn</span></div><div class="stat-label">People living within 100km of a coastline</div></div>
+    <div class="stat-block"><div class="stat-val">70<span style="font-size:1.2rem">m</span></div><div class="stat-label">Rise if ALL polar ice melted completely</div></div>
+    <div class="stat-block"><div class="stat-val">70<span style="font-size:1.2rem">%</span></div><div class="stat-label">Increase in hurricane energy in recent years</div></div>
+    <div class="stat-block"><div class="stat-val">¼</div><div class="stat-label">Of all human CO₂ absorbed by oceans to date</div></div>
+    <div class="stat-block"><div class="stat-val">1<span style="font-size:1rem">cm</span> = <span style="font-size:1rem">1</span>m</div><div class="stat-label">Sea rise vs. coastal land lost horizontally</div></div>
+  </div>
+
+  <div class="card-grid reveal">
+    <div class="card">
+      <span class="card-icon">🌡️</span>
+      <h3>Thermal Expansion</h3>
+      <p>As ocean water warms, its density decreases and volume increases. This alone contributes significantly to measured sea level rise without any ice melting.</p>
+      <span class="tag">Cause 1</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🧊</span>
+      <h3>Glacial Melting</h3>
+      <p>Global warming accelerates melting of continental ice sheets in Antarctica and Greenland. Only land ice raises sea levels — floating sea ice does not.</p>
+      <span class="tag">Cause 2</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌊</span>
+      <h3>Storm Amplification</h3>
+      <p>Warmer oceans fuel stronger hurricanes. Hurricane energy has risen 70%. Higher base sea levels then maximize storm surge destruction along coastlines.</p>
+      <span class="tag">Knock-on Effect</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🧪</span>
+      <h3>Ocean Acidification</h3>
+      <p>Oceans absorb ¼ of all human CO₂. While this slows warming, absorbed CO₂ acidifies water, slowing plankton reproduction and threatening the entire marine food chain.</p>
+      <span class="tag">CO₂ Trade-Off</span>
+    </div>
+  </div>
+
+  <!-- European Coastal Risk Table -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">🗺️ European Nations at Risk — 1m Sea Level Rise</h3>
+  <div class="reveal">
+    <table class="compare-table">
+      <thead><tr><th>Country</th><th>Land Lost (km²)</th><th>% of State Area</th><th>Endangered Population</th></tr></thead>
+      <tbody>
+        <tr><td>Belgium</td><td>1,149</td><td>3.8%</td><td>262,000</td></tr>
+        <tr><td>Great Britain</td><td>2,540</td><td>1.0%</td><td>372,000</td></tr>
+        <tr><td>Denmark</td><td>3,177</td><td>7.4%</td><td>155,000</td></tr>
+        <tr><td>Poland</td><td>3,781</td><td>1.2%</td><td>345,000</td></tr>
+        <tr><td>Germany</td><td>13,910</td><td>4.0%</td><td>1,585,000</td></tr>
+        <tr><td style="color:var(--coral);font-weight:600">Netherlands</td><td style="color:var(--coral)">20,277</td><td style="color:var(--coral)">48.4%</td><td style="color:var(--coral)">5,136,000</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.77rem;color:var(--muted);margin-top:0.5rem">⚠️ The Netherlands would lose nearly HALF its total land area — uniquely catastrophic among European nations.</p>
+  </div>
+
+  <div class="flashcard-wrap reveal">
+    <div class="flashcard-deck-title">🃏 Flashcards — click to flip</div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">Why does ocean CO₂ absorption create a "double-edged sword" situation?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">Oceans absorb ¼ of human CO₂, slowing atmospheric warming. But this directly acidifies ocean water, slowing plankton reproduction and threatening the base of the entire marine food chain.</div></div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">Why does only LAND ice (not floating sea ice) raise sea levels?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">Floating sea ice already displaces its own water volume. When it melts, the water level stays the same. Land ice (e.g. Greenland, Antarctica) sits above sea level — when it melts, it ADDS new water to the ocean, raising levels.</div></div>
+      </div>
+    </div>
+    <div class="flip-hint">↩ tap to flip</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════ MODULE 3 ═══════════════════════════════════ -->
+<section class="section" id="pollution">
+  <div class="section-header reveal">
+    <div class="section-number">MODULE 03</div>
+    <h2 class="section-title">Marine Pollution &amp; <span class="accent">Microplastics</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card-grid reveal">
+    <div class="card">
+      <span class="card-icon">🚢</span>
+      <h3>Shipping Industry</h3>
+      <p>Illegal tank cleaning &amp; oil discharge at sea; direct dumping of toxic waste; accidental tanker spills from collisions and groundings.</p>
+      <span class="tag">Pollution Vector 1</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🛢️</span>
+      <h3>Offshore Oil Platforms</h3>
+      <p>Discharge of oil-contaminated production water; subsea leaks during extraction; residual chemical leaks from abandoned platforms.</p>
+      <span class="tag">Pollution Vector 2</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏭</span>
+      <h3>Inland Industry</h3>
+      <p>Industrial emissions washed out via acid rain into ocean basins; untreated industrial wastewater discharged into rivers that flow to sea.</p>
+      <span class="tag">Pollution Vector 3</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🧬</span>
+      <h3>Microplastics</h3>
+      <p>Solid plastic particles &lt;5mm. Found everywhere in marine environments. Bioaccumulate through the food chain, ultimately reaching humans via seafood.</p>
+      <span class="tag">Emerging Threat</span>
+    </div>
+  </div>
+
+  <!-- Microplastics Accordion -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">🔬 Microplastics Deep Dive</h3>
+  <div class="accordion reveal">
+    <div class="accordion-item">
+      <div class="accordion-header">What are Primary Microplastics?<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content"><strong>Deliberately manufactured</strong> small plastic particles: industrial pellets used as raw materials for plastic production, and microbeads engineered for cosmetics, facial scrubs, and shampoos. These enter waterways directly through consumer drain water.</div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">What are Secondary Microplastics?<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">Particles created by <strong>mechanical fragmentation</strong> of larger plastic items. Because plastic doesn't biodegrade in water, waves and sunlight continuously grind packaging and synthetic textiles into smaller and smaller pieces until they become microplastic scale.</div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">How does a synthetic shirt end up inside a human body?<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">1. <strong>Washing machine:</strong> ~10 plastic fibers released per garment per wash cycle.<br>2. <strong>Wastewater systems</strong> cannot filter these tiny particles.<br>3. Fibers enter <strong>river networks</strong> → reach the ocean.<br>4. Marine organisms <strong>ingest</strong> the microplastics.<br>5. Particles accumulate up the <strong>food chain (bioaccumulation)</strong>.<br>6. Humans eat contaminated <strong>seafood</strong> → microplastics enter human bodies.</div></div>
+    </div>
+  </div>
+
+  <div class="flashcard-wrap reveal">
+    <div class="flashcard-deck-title">🃏 Flashcards — click to flip</div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">Define microplastics and distinguish primary vs. secondary sources.</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text"><strong>Microplastics:</strong> Solid plastic particles &lt;5mm. <strong>Primary:</strong> Deliberately manufactured (industrial pellets, cosmetic microbeads). <strong>Secondary:</strong> Formed by fragmentation of larger plastic items through waves and UV exposure.</div></div>
+      </div>
+    </div>
+    <div class="flip-hint">↩ tap to flip</div>
+  </div>
+
+  <!-- Glossary -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">📖 Key Terms</h3>
+  <div class="glossary-grid reveal">
+    <div class="glossary-term"><div class="term-word">Microplastics</div><div class="term-def">Solid plastic particles smaller than 5mm that persist in marine environments and bioaccumulate through food chains.</div></div>
+    <div class="glossary-term"><div class="term-word">Bioaccumulation</div><div class="term-def">The process by which substances (like microplastics) build up in increasing concentrations as they move up through trophic levels of the food chain.</div></div>
+    <div class="glossary-term"><div class="term-word">Eutrophication</div><div class="term-def">Excessive nutrient enrichment of water bodies causing oxygen depletion and death of aquatic organisms.</div></div>
+    <div class="glossary-term"><div class="term-word">Acid Rain</div><div class="term-def">Precipitation made acidic by industrial gaseous emissions, which deposits pollutants into water bodies and ocean basins.</div></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════ MODULE 4 ═══════════════════════════════════ -->
+<section class="section" id="overfishing">
+  <div class="section-header reveal">
+    <div class="section-number">MODULE 04</div>
+    <h2 class="section-title">Overfishing &amp; <span class="accent">Sustainability</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="stat-row reveal">
+    <div class="stat-block"><div class="stat-val">45</div><div class="stat-label">Fish species had EU quotas cut in 2014</div></div>
+    <div class="stat-block"><div class="stat-val">262<span style="font-size:1rem">t</span></div><div class="stat-label">Mackerel allocations cut from Danish fishermen</div></div>
+    <div class="stat-block"><div class="stat-val">216<span style="font-size:1rem">t</span></div><div class="stat-label">Atlantic salmon cut from Polish cutters</div></div>
+    <div class="stat-block"><div class="stat-val">2,000<span style="font-size:1rem">m</span></div><div class="stat-label">Max depth modern fishing gear can target</div></div>
+  </div>
+
+  <div class="card-grid reveal">
+    <div class="card">
+      <span class="card-icon">📡</span>
+      <h3>High-Tech Industrialisation</h3>
+      <p>Modern factory vessels use satellite navigation, 3D sonar, and real-time digital mapping to locate and net entire fish schools — even at 2,000m depth.</p>
+      <span class="tag">Technology</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🐬</span>
+      <h3>The By-Catch Crisis</h3>
+      <p>Industrial nets catch everything indiscriminately. Non-target species, marine mammals, and juvenile fish are discarded dead — decimating reproductive cycles.</p>
+      <span class="tag">Ecological Issue</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚖️</span>
+      <h3>EU Quota System</h3>
+      <p>The EU sets hard catch limits per species, mandates minimum net mesh sizes to let juveniles escape, and enforces seasonal fishing bans in spawning zones.</p>
+      <span class="tag">Regulation</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏷️</span>
+      <h3>MSC Certification</h3>
+      <p>The Marine Stewardship Council certifies sustainable fisheries on 3 principles: protect fish stocks, minimise ecosystem impact, ensure responsible management.</p>
+      <span class="tag">Standard</span>
+    </div>
+  </div>
+
+  <!-- MSC Principles Accordion -->
+  <h3 class="flashcard-deck-title reveal" style="margin-top:2rem">🌿 MSC Principles — Expanded</h3>
+  <div class="accordion reveal">
+    <div class="accordion-item">
+      <div class="accordion-header">Principle 1: Protection of Fish Stocks<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">Fishing must be conducted at levels that <strong>allow indefinite continuation</strong> without depleting the target species. Management must preserve the natural <strong>age, genetic structure, and gender distribution</strong> of the stock — not just total numbers.</div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Principle 2: Minimising Ecosystem Impact<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">Operations must show <strong>active consideration</strong> for non-target species, marine mammals, and seabirds. Physical destruction of seabed by heavy gear must be minimised. The wider marine ecosystem must remain structurally intact.</div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">Principle 3: Responsible Management<div class="accordion-icon">+</div></div>
+      <div class="accordion-body"><div class="accordion-content">The fishery must operate under an <strong>agile management system</strong> compliant with local, national, and international law. The system must incorporate frameworks allowing <strong>rapid operational responses</strong> to changing environmental conditions.</div></div>
+    </div>
+  </div>
+
+  <div class="flashcard-wrap reveal">
+    <div class="flashcard-deck-title">🃏 Flashcards — click to flip</div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">What is by-catch and why is it ecologically damaging?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">By-catch is non-target marine life caught by industrial fishing nets — including marine mammals, unmarketable species, and juvenile fish. It is discarded dead or dying, decimating the reproductive cycles of local species and destabilizing marine ecosystems.</div></div>
+      </div>
+    </div>
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q-label">Question</div><div class="q-text">Why have EU fishing quotas not fully recovered global fish stocks?</div></div>
+        <div class="flashcard-back"><div class="a-label">Answer</div><div class="a-text">Because macro consumer demand continues to rise worldwide. Regulatory cuts in quotas target supply but cannot easily reduce global demand. Fish stocks show only isolated recovery while demand-side pressure remains unresolved.</div></div>
+      </div>
+    </div>
+    <div class="flip-hint">↩ tap to flip</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════ QUIZ ═══════════════════════════════════ -->
+<section class="section" id="quiz">
+  <div class="section-header reveal">
+    <div class="section-number">PRACTICE</div>
+    <h2 class="section-title">Test Your <span class="accent">Knowledge</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div id="quizContainer" class="reveal"></div>
+
+  <!-- Progress tracker -->
+  <div class="progress-section reveal" style="margin-top:3rem">
+    <div class="progress-title">Module Completion <span id="pctLabel">0%</span></div>
+    <div class="progress-item">
+      <div class="progress-label"><strong>Module 1 — Aquaculture</strong><span id="p1">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="b1"></div></div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-label"><strong>Module 2 — Sea Levels</strong><span id="p2">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="b2"></div></div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-label"><strong>Module 3 — Pollution</strong><span id="p3">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="b3"></div></div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-label"><strong>Module 4 — Overfishing</strong><span id="p4">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="b4"></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>OceanIQ</strong> — Marine Science Study Guide</p>
+  <p style="margin-top:0.5rem">Modules 1–4: Aquaculture · Sea Level Rise · Marine Pollution · Overfishing</p>
+  <p style="margin-top:1rem;font-size:0.7rem;opacity:0.5">Study smart. Understand the ocean.</p>
+</footer>
+</div>
+
+<script>
+// ─── Particles ───
+const pContainer = document.getElementById('particles');
+for(let i=0;i<30;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const sz=Math.random()*3+1;
+  p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${6+Math.random()*10}s;--delay:${Math.random()*8}s`;
+  pContainer.appendChild(p);
+}
+
+// ─── Scroll reveal ───
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'),i*60);
+    }
+  });
+},{threshold:0.08});
+reveals.forEach(r=>obs.observe(r));
+
+// ─── Accordion ───
+document.querySelectorAll('.accordion-header').forEach(h=>{
+  h.addEventListener('click',()=>{
+    const item=h.parentElement;
+    const isOpen=item.classList.contains('open');
+    item.closest('.accordion')?.querySelectorAll('.accordion-item').forEach(i=>i.classList.remove('open'));
+    if(!isOpen) item.classList.add('open');
+  });
+});
+
+// ─── Progress bars (animate on scroll) ───
+const progObs=new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting){
+    setTimeout(()=>{
+      [['b1',72,'p1'],['b2',65,'p2'],['b3',58,'p3'],['b4',80,'p4']].forEach(([id,val,pid])=>{
+        const el=document.getElementById(id);
+        const lbl=document.getElementById(pid);
+        if(el){el.style.width=val+'%';}
+        if(lbl){lbl.textContent=val+'%';}
+      });
+      const avg=Math.round((72+65+58+80)/4);
+      const op=document.getElementById('overallProgress');
+      const pl=document.getElementById('pctLabel');
+      if(op) op.textContent=avg+'% Complete';
+      if(pl) pl.textContent=avg+'%';
+    },300);
+  }
+},{threshold:0.2});
+const progSection=document.querySelector('.progress-section');
+if(progSection) progObs.observe(progSection);
+
+// ─── Quiz ───
+const questions=[
+  {q:"What percentage of global fish production in 2015 came from aquaculture?",opts:["30.1%","45.3%","54.7%","62.2%"],ans:1,m:1},
+  {q:"How many tonnes of feed are needed to produce 1 tonne of farmed salmon?",opts:["2 tonnes","4 tonnes","Up to 6 tonnes","10 tonnes"],ans:2,m:1},
+  {q:"What is eutrophication?",opts:["A fishing technique","Over-fertilization of water causing oxygen depletion","A type of microplastic","The acidification of ocean water"],ans:1,m:1},
+  {q:"According to the IPCC, how much will sea levels rise by end of the 21st century?",opts:["10–29 cm","29–82 cm","82–120 cm","120–200 cm"],ans:1,m:2},
+  {q:"Which European country would lose 48.4% of its total land area from a 1m sea level rise?",opts:["Germany","Denmark","Belgium","Netherlands"],ans:3,m:2},
+  {q:"How much would sea levels rise if ALL polar ice caps and glaciers melted?",opts:["10 metres","30 metres","70 metres","200 metres"],ans:2,m:2},
+  {q:"What is the defined maximum size of a microplastic particle?",opts:["1 millimetre","5 millimetres","10 millimetres","0.5 millimetres"],ans:1,m:3},
+  {q:"How many plastic fibers does one synthetic garment release per wash cycle?",opts:["1–2 fibers","Around 5 fibers","Roughly 10 fibers","Over 100 fibers"],ans:2,m:3},
+  {q:"What term describes non-target marine life caught and discarded by industrial fishing?",opts:["Surplus catch","By-catch","Collateral fish","Waste stock"],ans:1,m:4},
+  {q:"In 2014, the EU cut quotas for how many distinct fish species?",opts:["20","35","45","60"],ans:2,m:4},
+];
+
+let curr=0,score=0,answered=false;
+const mScores={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+
+function renderQuiz(){
+  if(curr>=questions.length){
+    document.getElementById('quizContainer').innerHTML=`
+      <div class="quiz-card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+        <div class="quiz-q">Quiz Complete!</div>
+        <div class="stat-val" style="margin:1rem 0">${score}/${questions.length}</div>
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem">
+          ${score>=8?"Excellent work — you've mastered the material!":score>=6?"Good effort — review the flashcards for any gaps.":"Keep studying — revisit the modules and try again."}
+        </p>
+        <button class="btn btn-primary" onclick="curr=0;score=0;Object.keys(mScores).forEach(k=>{mScores[k]=[0,0]});renderQuiz()">Retake Quiz</button>
+      </div>`;
+    return;
+  }
+  const q=questions[curr];
+  const letters=['A','B','C','D'];
+  document.getElementById('quizContainer').innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-counter">Question ${curr+1} of ${questions.length} · Module ${q.m}</div>
+      <div class="quiz-q" style="margin-top:0.75rem">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" id="opt${i}" onclick="selectOpt(${i})"><span class="opt-letter">${letters[i]}</span>${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qfb"></div>
+      <div class="quiz-nav">
+        <span></span>
+        <button class="btn btn-primary" id="nextBtn" style="display:none" onclick="nextQ()">Next →</button>
+      </div>
+    </div>`;
+  answered=false;
+}
+
+function selectOpt(i){
+  if(answered) return;
+  answered=true;
+  const q=questions[curr];
+  const fb=document.getElementById('qfb');
+  mScores[q.m][1]++;
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  document.getElementById('opt'+q.ans).classList.add('correct');
+  if(i===q.ans){
+    score++;
+    mScores[q.m][0]++;
+    fb.textContent='✓ Correct! Well done.';
+    fb.className='quiz-feedback show correct-fb';
+  } else {
+    document.getElementById('opt'+i).classList.add('wrong');
+    fb.textContent='✗ Incorrect. The correct answer is highlighted above.';
+    fb.className='quiz-feedback show wrong-fb';
+  }
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQ(){
+  curr++;
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
